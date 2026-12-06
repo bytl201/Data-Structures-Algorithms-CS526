@@ -36,9 +36,13 @@ Code Author: Tenzing Lobden
 
 Running Time Analysis
 --------------------
-<Your analysis here>
+O(n) because we have to initialize the dp array which is O(n) + 1 = O(n). 
+Initializing the base case is O(1) and then the loop iteratres through the remaining dp indexes which is O(n).
+Inside the loop we extract the single digit and two digit encoding which is O(1) for each operation.
+The if statement comparisons are also O(1) and then adding to the dp array is O(1).
+So in the loop is O(1) time complexity all together
+so in total for the algorithm it's O(n) + O(n) * O(1) = O(n).
 """
-
 
 def find_num_decodings(string: str):
     # if string is empty return 1
@@ -50,19 +54,31 @@ def find_num_decodings(string: str):
 
     # base cases
     dp[0] = 1
+    # a single digit has one decoding unless it is 0
     dp[1] = 1 if string[0] != "0" else 0
 
-
+    # iterate for the remaining dp indexes until the end of the string
     for i in range(2, len(string) + 1):
+        # use i-1 because we are iterating through the DP array
+        # the DP array has indexes from 0 to len(string)
+        # while the string has indexes from 0 to len(string)-1
+        # dp[0] is the empty string, which has one valid decoding
+        # dp[1] = possible number of decoding for the first character (string[0])
+        # dp[2] = possible number of decoding for the second character (string[0] + stirng[1] or seperataly string[0:2])
+        one_digit = int(string[i-1])
+        two_digit = int(string[i-2:i])
 
-        # check for single encoding and 
-        if 1 <= int(string[i - 1]) <= 9:
+        # check for single encoding first and check if the value is between 1 and 9 inclusive for valid number
+        if 1 <= one_digit <= 9:
+            # add the number of decodings before the last digit
             dp[i] += dp[i - 1]
 
-        # Two-digit encoding
-        if 10 <= int(string[i - 2:i]) <= 26:
+        # check for two digit encoding and check if the value is between 10 and 26 for valid number
+        if 10 <= two_digit <= 26:
+            # add the number of decodings before the last two digits
             dp[i] += dp[i - 2]
 
+    # return the number of possible decoding from dp array
     return dp[len(string)]
 
 class TestFindNumDecodings:
